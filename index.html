@@ -1,0 +1,798 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>竞品内容档案</title>
+  <style>:root {
+  color-scheme: light;
+  font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", sans-serif;
+  --ink: #19253a;
+  --muted: #53627a;
+  --accent: #294fb7;
+  --line: rgb(81 103 148 / 20%);
+  --highlight: rgb(255 255 255 / 90%);
+  --glass: linear-gradient(135deg, rgb(255 255 255 / 77%), rgb(244 250 255 / 54%));
+  --glass-shadow: inset 0 1px 0 var(--highlight), 0 6px 24px -13px rgb(51 70 130 / 35%);
+  --side-width: clamp(208px, 17vw, 268px);
+  --outer: clamp(12px, 1.55vw, 26px);
+}
+* {box-sizing:border-box}
+html, body {margin:0; height:100%; overflow:hidden}
+body {
+  height:100dvh; display:flex; flex-direction:column; color:var(--ink);
+  background:
+    radial-gradient(ellipse at 5% 4%, #c5dcfc 0, transparent 35%),
+    radial-gradient(ellipse at 64% -20%, #d2ccff 0, transparent 51%),
+    radial-gradient(ellipse at 105% 28%, #c5e6ff 0, transparent 38%),
+    radial-gradient(ellipse at 6% 103%, #d1ecec 0, transparent 43%), #eef1f8;
+}
+h1,h2,h3,p,ol,ul,figure {margin:0}
+input,select,button {font:inherit; color:inherit}
+button {border:0; background:none}
+button,select {cursor:pointer}
+a {color:var(--accent)}
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible,#main-scroll:focus-visible {
+  outline:3px solid #416fd3; outline-offset:2px;
+}
+[hidden] {display:none!important}
+
+.appbar {
+  flex:none; min-height:57px; display:flex; align-items:center; gap:19px;
+  padding:8px calc(var(--outer) + 6px); border-bottom:1px solid rgb(255 255 255 / 63%);
+  background:linear-gradient(110deg, rgb(255 255 255 / 60%), rgb(252 253 255 / 32%));
+}
+.brand {display:flex; align-items:center; gap:12px; font-weight:700; font-size:17px; white-space:nowrap}
+.stack-mark {position:relative; display:block; width:31px; height:29px}
+.stack-mark i {position:absolute; width:17px; height:23px; border:1px solid rgb(255 255 255 / 85%); border-radius:5px; box-shadow:inset 0 1px 2px #ffffff80,0 2px 4px #42528025}
+.stack-mark i:first-child {left:1px; top:4px; transform:rotate(-14deg); background:linear-gradient(145deg,#a5a3ee,#837cda)}
+.stack-mark i:nth-child(2) {left:7px; top:2px; transform:rotate(-4deg); background:linear-gradient(145deg,#8de6fb,#52a9de)}
+.stack-mark i:nth-child(3) {left:13px; top:0; transform:rotate(7deg); background:linear-gradient(145deg,#799df4,#4562ba)}
+#archive-summary {border-left:1px solid var(--line); padding-left:18px; font-size:13px; color:var(--muted)}
+.overview-button,.icon-button,.arrow-button {
+  background:var(--glass); border:1px solid rgb(255 255 255 / 80%); box-shadow:var(--glass-shadow);
+}
+.overview-button {margin-left:auto; border-radius:999px; padding:6px 14px; font-size:13px; font-weight:550}
+.overview-button:hover,.icon-button:hover,.arrow-button:hover {background:white}
+
+.workspace {
+  min-height:0; flex:1; display:grid; grid-template-columns:var(--side-width) minmax(0,1fr);
+  grid-template-rows:minmax(0,1fr); gap:var(--outer); padding:var(--outer); padding-top:clamp(10px,1.1vw,17px);
+}
+.sidebar,.product-toolbar,.copy-panel,.state-panel,dialog {
+  background:var(--glass); border:1px solid rgb(255 255 255 / 80%);
+  box-shadow:var(--glass-shadow); border-radius:22px;
+}
+.sidebar {
+  min-width:0; min-height:0; display:flex; flex-direction:column; padding:17px 11px 9px;
+  background:linear-gradient(143deg, rgb(255 255 255 / 68%), rgb(245 250 255 / 46%));
+}
+.sidebar-head {display:flex; align-items:center; gap:8px; padding:0 8px; margin-bottom:11px}
+.sidebar-head h2 {font-size:17px; letter-spacing:-.02em}
+.sidebar-head>span {color:var(--muted); font-size:12px; font-variant-numeric:tabular-nums}
+.search-field {position:relative; margin:0 4px 12px}
+.search-field input {
+  width:100%; height:37px; border-radius:12px; padding:5px 8px 5px 33px; border:1px solid rgb(102 125 167 / 25%);
+  background:rgb(255 255 255 / 59%); box-shadow:inset 0 1px 2px #506ca011; font-size:13px;
+}
+.search-field input::placeholder {color:#596880}
+.magnifier {position:absolute; left:12px; top:11px; width:12px; height:12px; border:1.5px solid #5d708c; border-radius:50%; pointer-events:none}
+.magnifier:after {content:""; position:absolute; width:6px; height:1.5px; background:#5d708c; transform:rotate(45deg); top:10px; left:8px}
+#product-list {min-height:0; overflow-y:auto; flex:1; overscroll-behavior:contain; padding:0 3px 5px; scrollbar-width:thin; scrollbar-color:#a9b8ce transparent}
+.product-group-label {color:var(--muted); font-size:11px; font-weight:600; margin:14px 8px 5px}
+.product-group:first-child .product-group-label {margin-top:1px}
+.product-option {
+  width:100%; min-height:38px; padding:5px 8px; margin:1px 0; border:1px solid transparent; border-radius:12px;
+  display:flex; align-items:center; gap:9px; text-align:left;
+}
+.product-option:hover {background:rgb(255 255 255 / 55%)}
+.product-option.is-selected {
+  color:#1e419f; background:linear-gradient(110deg,rgb(255 255 255 / 90%),rgb(224 235 255 / 88%));
+  border-color:rgb(155 182 235 / 64%); box-shadow:inset 0 1px 0 #fff,0 2px 5px #6279a51c;
+}
+.product-initials {
+  flex:0 0 28px; height:28px; width:28px; display:grid; place-content:center; border-radius:9px;
+  font:700 10px/1 -apple-system,"Segoe UI",sans-serif; letter-spacing:.03em; color:hsl(var(--tile-hue,220) 47% 34%);
+  background:linear-gradient(145deg, hsl(var(--tile-hue,220) 80% 97%), hsl(var(--tile-hue,220) 65% 84%));
+  border:1px solid rgb(255 255 255 / 74%); box-shadow:0 1px 2px #38537c16;
+}
+.is-selected .product-initials {color:white; background:linear-gradient(145deg,#709aef,#4567c5)}
+.product-option.is-muted:not(.is-selected) .product-initials {background:#e5ebf1; color:#626f80}
+.product-text {min-width:0; flex:1; display:flex; flex-direction:column}
+.product-name {font-size:13px; line-height:1.4; font-weight:550; overflow-wrap:anywhere}
+.is-selected .product-name {font-weight:700}
+.product-text .product-meta {margin:0; font-size:11px; color:var(--muted)}
+.product-total {font-size:12px; font-variant-numeric:tabular-nums; color:var(--muted)}
+#nav-empty {font-size:13px; padding:8px; color:var(--muted)}
+
+.product-workspace {
+  min-width:0; min-height:0; display:grid; grid-template-rows:auto minmax(0,1fr);
+}
+.product-toolbar {
+  position:relative; z-index:1; min-width:0; padding:clamp(15px,1.5vw,24px) clamp(18px,2.1vw,34px);
+  display:grid; align-items:center; grid-template-columns:minmax(0,1fr) auto;
+  grid-template-areas:"title date" "meta tabs"; gap:8px 18px;
+  background:
+    radial-gradient(ellipse at 67% 135%, rgb(191 219 255 / 53%), transparent 53%),
+    radial-gradient(ellipse at 100% -65%, rgb(230 217 255 / 75%),transparent 57%),
+    linear-gradient(115deg,rgb(255 255 255 / 84%),rgb(247 252 255 / 48%));
+}
+#product-title {
+  grid-area:title; font-size:clamp(29px,2.8vw,43px); letter-spacing:-.046em; line-height:1.09;
+  font-weight:680; overflow-wrap:anywhere; min-width:0;
+}
+#product-meta {
+  grid-area:meta; display:flex; flex-wrap:wrap; align-items:center; gap:4px 12px; min-width:0;
+  color:var(--muted); font-size:13px;
+}
+.status-tag {color:#13654b; display:inline-flex; align-items:center; gap:6px; font-weight:600}
+.status-tag:before {content:""; width:7px; height:7px; border-radius:50%; background:#328667}
+.status-tag.partial {color:#80571a}.status-tag.partial:before {background:#a77624}
+.status-tag.blocked {color:#715968}.status-tag.blocked:before {background:#907482}
+.field {display:flex; align-items:center; gap:8px; min-width:0}
+.field label {color:var(--muted); font-size:12px; white-space:nowrap}
+.field select {
+  min-width:0; max-width:100%; height:34px; padding:3px 28px 3px 11px;
+  color:#203656; background-color:rgb(255 255 255 / 72%); border:1px solid rgb(110 134 181 / 34%); border-radius:11px;
+  font-weight:600; font-size:13px; font-variant-numeric:tabular-nums; box-shadow:inset 0 1px 0 white;
+}
+.field select option,.field select optgroup {background:#fff; color:var(--ink)}
+.date-field {grid-area:date; justify-self:end; max-width:100%}
+.mobile-product {display:none; grid-area:pick}
+.view-tabs {
+  grid-area:tabs; display:inline-flex; justify-self:end; align-items:stretch; padding:3px; gap:2px;
+  background:rgb(125 152 196 / 17%); border:1px solid rgb(139 159 192 / 24%); border-radius:14px;
+  box-shadow:inset 0 1px 3px #6980aa15;
+}
+.view-tabs:empty {display:none}
+.view-tab {padding:5px 12px; border:1px solid transparent; border-radius:10px; font-size:13px; line-height:1.3; font-weight:550; color:#415571}
+.view-tab:hover {color:#264caa}
+.view-tab.is-active {color:#244899; background:rgb(255 255 255 / 93%); border-color:rgb(255 255 255 / 92%); box-shadow:0 1px 4px #405c9333}
+#main-scroll {
+  min-width:0; min-height:0; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:#a7b6ce transparent;
+  padding:16px 7px 24px 3px; outline-offset:-3px;
+}
+#product-body {max-width:1600px; margin:0 auto}
+#section-tabs {display:flex; flex-wrap:wrap; gap:7px; margin:0 0 16px}
+.section-tab {
+  display:inline-flex; align-items:baseline; gap:6px; padding:4px 11px; border-radius:999px; border:1px solid rgb(135 151 184 / 33%);
+  color:#405574; background:rgb(255 255 255 / 60%); font-size:12px; box-shadow:inset 0 1px 0 rgb(255 255 255 / 75%);
+}
+.section-tab:hover {background:#fff}
+.section-tab.is-active {background:#2e4c96; border-color:#2e4c96; color:white; box-shadow:inset 0 1px 0 #6b86be}
+.tab-count {font-variant-numeric:tabular-nums; font-size:11px; opacity:.88}
+.group-block {margin-bottom:26px}
+.group-head {display:flex; align-items:baseline; gap:8px; margin:0 0 9px 2px}
+.group-head h3 {font-size:17px; line-height:1.35; font-weight:660; overflow-wrap:anywhere}
+.group-head span {color:var(--muted); font-size:12px}
+.shot-grid {display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:clamp(10px,1vw,17px); align-items:start}
+.shot-card {min-width:0}
+.shot-link {display:block; border:1px solid rgb(255 255 255 / 88%); border-radius:12px; overflow:hidden; cursor:zoom-in; background:#e4e9f2; box-shadow:0 3px 10px #33477519}
+.shot-link img {display:block; width:100%; height:auto; max-height:min(58vh,620px); aspect-ratio:9/20; object-fit:contain}
+.shot-link:hover {box-shadow:0 0 0 2px #718bd4,0 5px 14px #23428421}
+.shot-card figcaption {padding:8px 2px 0; font-size:13px; line-height:1.5; color:#36465e}
+.shot-number {display:block; font-size:11px; line-height:1.6; font-weight:650; color:#566981; margin-bottom:2px; font-variant-numeric:tabular-nums}
+.caption-text {display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden}
+.copy-panel,.state-panel {max-width:930px; padding:clamp(17px,2.1vw,29px); margin:0 0 13px; overflow-wrap:anywhere; line-height:1.8}
+.copy-panel h3,.state-panel h3 {font-size:18px; line-height:1.5; margin:0 0 8px}
+.copy-panel .prose,.state-panel .prose {white-space:pre-line; color:#34455e}
+.copy-panel ul,.copy-panel ol {padding-left:1.35em}.copy-panel dl {margin:0}.copy-panel dt {font-weight:600}.copy-panel dd {margin:0 0 7px 12px}
+.state-panel .text-button {display:block; color:var(--accent); padding:0; margin-top:10px; text-decoration:underline}
+
+dialog {color:var(--ink); max-width:95vw; max-height:94dvh; padding:0; background:linear-gradient(140deg,rgb(251 253 255 / 97%),rgb(235 242 255 / 93%)); box-shadow:0 18px 80px #182a4940,inset 0 1px 0 white}
+dialog::backdrop {background:rgb(22 36 62 / 52%)}
+.viewer {width:min(810px,94vw)}
+.viewer-bar,.overview-head,.viewer-foot {display:flex; align-items:center; justify-content:space-between; gap:12px; padding:11px 17px}
+.viewer-bar>div:first-child {display:flex; align-items:baseline; flex-wrap:wrap; gap:3px 10px; min-width:0; overflow-wrap:anywhere}
+.viewer-bar span,.viewer-foot {color:var(--muted); font-size:13px}
+.dialog-actions {display:flex; align-items:center; gap:12px; flex-shrink:0}.dialog-actions a {font-size:13px; text-underline-offset:3px}
+.icon-button,.arrow-button {display:grid; place-content:center; width:32px; height:32px; line-height:1; font-size:23px; border-radius:50%}
+.viewer-stage {display:grid; grid-template-columns:40px minmax(0,1fr) 40px; align-items:center; justify-items:center; gap:8px; padding:8px; background:rgb(144 163 198 / 16%)}
+#viewer-img {width:100%; height:67dvh; object-fit:contain; display:block}
+.arrow-button {width:36px; height:36px; font-size:28px}.arrow-button:disabled {opacity:.35; cursor:default}
+.viewer-foot {justify-content:flex-start; align-items:baseline; line-height:1.5}.viewer-foot span {white-space:nowrap; font-variant-numeric:tabular-nums}
+.overview {width:min(690px,94vw)}.overview-head {padding:14px 20px; border-bottom:1px solid var(--line)}.overview-head h2 {font-size:22px}.overview-head div div,.overview-stats {font-size:13px; color:var(--muted)}
+#overview-content {padding:17px 20px; overflow-wrap:anywhere}.overview-stats {margin-bottom:12px}
+#overview-content .copy-panel {padding:0; border:0; box-shadow:none; margin:16px 0; background:none}#overview-content li {margin:6px 0}
+
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
+  .appbar,.sidebar,.product-toolbar,dialog {backdrop-filter:blur(22px) saturate(140%); -webkit-backdrop-filter:blur(22px) saturate(140%)}
+  dialog::backdrop {backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px)}
+}
+@media (min-width:761px) and (max-width:1130px) {
+  :root {--side-width:195px}
+  .shot-grid {grid-template-columns:repeat(3,minmax(0,1fr))}
+  .product-toolbar {gap:8px 12px; padding:15px 17px}
+  .view-tab {padding:5px 8px}
+}
+@media (max-width:760px) {
+  :root {--outer:9px}
+  .appbar {min-height:44px; padding:5px 14px; gap:10px}
+  .brand {font-size:15px; gap:8px}.stack-mark {transform:scale(.82); transform-origin:left center; width:26px}
+  #archive-summary,.sidebar {display:none}.overview-button {font-size:12px; padding:5px 12px}
+  .workspace {grid-template-columns:minmax(0,1fr); padding:8px var(--outer) max(4px,env(safe-area-inset-bottom))}
+  .product-toolbar {
+    grid-template-columns:minmax(0,1fr) minmax(118px,.63fr); grid-template-areas:"pick date" "title title" "meta meta" "tabs tabs";
+    gap:6px 10px; padding:10px 13px; border-radius:18px;
+  }
+  .field {flex-direction:column; align-items:stretch; gap:1px}
+  .mobile-product {display:flex}.field label {font-size:11px}
+  .date-field {justify-self:stretch}
+  .field select {width:100%; height:32px; padding:2px 5px 2px 8px; border-radius:9px; font-size:13px}
+  #product-title {font-size:25px; line-height:1.12; margin-top:2px}
+  #product-meta {gap:2px 9px; font-size:11px}
+  .view-tabs {justify-self:start; margin-top:1px; padding:2px; border-radius:11px}
+  .view-tab {padding:4px 11px; font-size:12px; border-radius:8px}
+  #main-scroll {padding:12px 3px 25px}
+  #section-tabs {gap:5px; margin-bottom:12px}.section-tab {font-size:11px; padding:4px 8px; gap:4px}.tab-count {font-size:10px}
+  .shot-grid {grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px 9px}.shot-link img {max-height:none}
+  .shot-card figcaption {font-size:12px}.group-block {margin-bottom:21px}.group-head h3 {font-size:15px}
+  .viewer-bar,.viewer-foot {padding:8px 10px; gap:7px}.dialog-actions {gap:6px}
+  .viewer-stage {grid-template-columns:27px minmax(0,1fr) 27px; gap:3px; padding:5px}.arrow-button {width:26px; height:30px}#viewer-img {height:62dvh}
+}
+@media (max-height:520px) {
+  .appbar {min-height:36px; padding-top:2px; padding-bottom:2px}
+  .workspace {padding-top:5px; padding-bottom:3px}
+  .product-toolbar {padding:7px 12px; gap:4px 9px; border-radius:14px}
+  #product-title {font-size:23px}.view-tab {padding-top:3px; padding-bottom:3px}
+  #main-scroll {padding-top:8px}#viewer-img {height:48dvh}
+}
+@media (max-width:760px) and (min-width:520px) and (max-height:520px) {
+  .product-toolbar {grid-template-columns:minmax(0,1fr) auto auto; grid-template-areas:"title pick date" "meta tabs tabs"}
+  .view-tabs {justify-self:end}.mobile-product {max-width:175px}.date-field {max-width:155px}
+}
+@media (prefers-reduced-transparency:reduce) {
+  body {background:#eef2f8}
+  .appbar,.sidebar,.product-toolbar,.copy-panel,.state-panel,dialog {background:#f5f8fc; backdrop-filter:none; -webkit-backdrop-filter:none}
+  dialog::backdrop {background:rgb(24 37 60 / 80%); backdrop-filter:none; -webkit-backdrop-filter:none}
+}
+@media (forced-colors:active) {
+  .product-option.is-selected,.section-tab.is-active,.view-tab.is-active {outline:2px solid Highlight; outline-offset:-2px}
+}
+</style>
+</head>
+<body>
+<header class="appbar">
+  <div class="brand"><span class="stack-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>竞品内容档案</span></div>
+  <span id="archive-summary"></span>
+  <button class="overview-button" id="day-overview" disabled>当日概览</button>
+</header>
+<div class="workspace">
+  <aside class="sidebar" aria-label="选择产品">
+    <div class="sidebar-head"><h2>产品</h2><span id="product-count"></span></div>
+    <div class="search-field"><span aria-hidden="true" class="magnifier"></span><input type="search" id="product-search" aria-label="搜索产品" placeholder="搜索产品"></div>
+    <nav id="product-list" aria-label="产品列表"></nav>
+    <p id="nav-empty" hidden>没有匹配的产品</p>
+  </aside>
+  <main class="product-workspace" aria-labelledby="product-title">
+    <header class="product-toolbar">
+      <h1 id="product-title">竞品内容档案</h1>
+      <div class="mobile-product field"><label for="product-select">产品</label><select id="product-select"></select></div>
+      <div class="field date-field"><label for="date-select">采集日期</label><select id="date-select"></select></div>
+      <div id="product-meta" class="product-meta"></div>
+      <div id="product-tabs" class="view-tabs" aria-label="查看产品数据"></div>
+    </header>
+    <div id="main-scroll" role="region" aria-label="产品采集内容" tabindex="0">
+      <div id="product-body"></div>
+      <noscript><p>请启用 JavaScript 以按产品和日期浏览本地档案。</p></noscript>
+    </div>
+  </main>
+</div>
+<dialog id="viewer" class="viewer" aria-label="截图大图">
+  <div class="viewer-bar"><div><strong id="viewer-title"></strong><span id="viewer-section"></span></div><div class="dialog-actions"><a id="original" target="_blank" rel="noopener">打开原图 ↗</a><button id="viewer-close" class="icon-button" aria-label="关闭大图" type="button">×</button></div></div>
+  <div class="viewer-stage"><button type="button" id="viewer-prev" class="arrow-button" aria-label="上一张">‹</button><img id="viewer-img" alt=""><button type="button" id="viewer-next" class="arrow-button" aria-label="下一张">›</button></div>
+  <div class="viewer-foot"><span id="viewer-position"></span><p id="viewer-caption"></p></div>
+</dialog>
+<dialog id="overview" class="overview" aria-labelledby="overview-title">
+  <div class="overview-head"><div><h2 id="overview-title">当日概览</h2><div id="overview-date"></div></div><button id="overview-close" class="icon-button" aria-label="关闭当日概览" type="button">×</button></div>
+  <div id="overview-content"></div>
+</dialog>
+<script type="application/json" id="catalog">{"days":[{"date":"2026-12-07","apps":[{"package":"com.pixerylabs.cloneai","name":"CloneAI","status":"受限","count":0},{"package":"app.getglam","name":"Glam AI","status":"已采集","count":10},{"package":"co.comapps.ai.hug.photo.live.generator","name":"Photica","status":"已采集","count":7},{"package":"com.hitdev.pixaflow","name":"Pixaflow","status":"受限","count":0},{"package":"ai.photo.video.generator.foto.imagen.filter.animation.maker.picture.ia.trend","name":"Pose","status":"已采集","count":7},{"package":"com.nsketchai.app","name":"Nsketch","status":"已采集","count":7},{"package":"com.Connectinno.ImaginAI","name":"ImaginAI","status":"已采集","count":6},{"package":"revive.app","name":"Revive","status":"已采集","count":6},{"package":"com.yantech.studiopilot","name":"Lumera AI","status":"受限","count":0},{"package":"com.artimind.aiart.artgenerator.artavatar","name":"Artimind","status":"已采集","count":5},{"package":"ai.sogni.app.twa","name":"Sogni","status":"受限","count":0},{"package":"com.aiyai.app","name":"AIYAI","status":"已采集","count":4},{"package":"com.vyroai.aiart","name":"ImagineArt","status":"已采集","count":8},{"package":"com.guma.ai","name":"Guma","status":"已采集","count":6},{"package":"com.hitpaw.photo.enhancer","name":"AI Marvels","status":"已采集","count":9},{"package":"com.wowoo.aiproduct.photography","name":"OnStage","status":"已采集","count":6},{"package":"reelme.ai.video.generator","name":"ReelMe","status":"部分采集","count":5},{"package":"com.xjprhinox.pixora","name":"Pixury","status":"已采集","count":7},{"package":"com.prequelapp.hula","name":"Hula AI","status":"已采集","count":6},{"package":"com.lemon.dreamina","name":"Dreamina AI","status":"受限","count":0},{"package":"io.invideo.ai","name":"invideo","status":"受限","count":0},{"package":"com.deepix.animefypic","name":"Shots","status":"已采集","count":7},{"package":"com.vidmor.android.aivideo","name":"Vidmor","status":"已采集","count":9},{"package":"art.dreamerai.android","name":"Dreamerland","status":"受限","count":0},{"package":"com.deepix.danceai","name":"Dance AI","status":"已采集","count":6},{"package":"com.ai.video.generator.app","name":"AI Video Generator + Creator","status":"受限","count":0},{"package":"com.aiphotograph.headshot.android","name":"GoPhoto","status":"已采集","count":3},{"package":"com.pixverseai.pixverse","name":"PixVerse","status":"已采集","count":7},{"package":"ai.pollo.ai","name":"Pollo AI","status":"受限","count":0},{"package":"com.prominent.aicatch","name":"AI Catch","status":"已采集","count":6},{"package":"com.aieditor.artgen","name":"MePic","status":"已采集","count":6},{"package":"com.fenixmobile.vixel","name":"Vixel","status":"已采集","count":6},{"package":"kling.ai.video.chat","name":"Kling AI","status":"受限","count":0},{"package":"com.youcam.ai.beauty.art.maker.generator","name":"YouCam AI Pro","status":"已采集","count":6},{"package":"com.ai.video.photo.generator.danceai","name":"ClawDance","status":"已采集","count":4},{"package":"com.ikame.ai.video.generator.aivideo","name":"AI Video Generator \u0026 AI Editor","status":"部分采集","count":2},{"package":"com.modernist.movira","name":"Movira","status":"受限","count":0}]}]}</script>
+<script>(() => {
+  "use strict";
+  const byId = id => document.getElementById(id);
+  const body = byId("product-body");
+  const scroller = byId("main-scroll");
+  const tabs = byId("product-tabs");
+  const viewer = byId("viewer");
+  const overview = byId("overview");
+  const labels = {summary:"概要",observations:"观察",evidence:"依据",limitations:"采集限制",patterns:"内容特征",details:"详情",next:"下次操作",next_steps:"下次操作",next_action:"下次操作",next_actions:"下次操作",recommendation:"下次操作",status:"状态",reason:"原因",name:"名称",section:"栏目",caption:"说明",items:"条目"};
+  let currentApp, currentDay, groups = [], activeView = "shots", activeGroup = -1;
+  let lastShownPackage = "";
+  let visibleShots = [], photoIndex = 0;
+  const views = [["shots","截图"],["analysis","内容分析"],["guide","复采说明"]];
+
+  function el(tag, className, value) {
+    const element = document.createElement(tag);
+    if (className) element.className = className;
+    if (value !== undefined) element.textContent = String(value);
+    return element;
+  }
+  function button(className, label, action) {
+    const item = el("button", className, label);
+    item.type = "button";
+    item.addEventListener("click", action);
+    return item;
+  }
+  function hasContent(value) {
+    if (Array.isArray(value)) return value.some(hasContent);
+    if (value && typeof value === "object") return Object.values(value).some(hasContent);
+    return value != null && String(value).trim() !== "";
+  }
+  function prose(value) {
+    if (Array.isArray(value)) {
+      const list = el("ul");
+      for (const item of value.filter(hasContent)) {
+        const li = el("li"); li.append(prose(item)); list.append(li);
+      }
+      return list;
+    }
+    if (value && typeof value === "object") {
+      const list = el("dl");
+      for (const [key, content] of Object.entries(value)) {
+        if (!hasContent(content)) continue;
+        const definition = el("dd");
+        definition.append(prose(content)); list.append(el("dt","", labels[key] || key), definition);
+      }
+      return list;
+    }
+    return el("span", "prose", typeof value === "boolean" ? (value ? "是" : "否") : value);
+  }
+  function appendPanel(parent, heading, content) {
+    if (!hasContent(content)) return;
+    const section = el("section","copy-panel");
+    section.append(el("h3","",heading),prose(content));
+    parent.append(section);
+  }
+  function closeModals() {
+    if (viewer.open) viewer.close();
+    if (overview.open) overview.close();
+  }
+  function showPhoto(index) {
+    const entry = visibleShots[index];
+    if (!entry) return;
+    photoIndex = index;
+    const {shot, name, number, groupSize} = entry;
+    byId("viewer-title").textContent = currentApp.name;
+    byId("viewer-section").textContent = [currentDay.date,name,"第 " + number + " 屏"].join(" · ");
+    byId("viewer-img").src = shot.file;
+    byId("viewer-img").alt = shot.caption || name + " 第 " + number + " 屏";
+    byId("viewer-position").textContent = index + 1 + " / " + visibleShots.length;
+    byId("viewer-caption").textContent = shot.caption || name + " · " + number + " / " + groupSize;
+    byId("viewer-prev").disabled = index === 0;
+    byId("viewer-next").disabled = index === visibleShots.length - 1;
+    byId("original").href = shot.file;
+    if (!viewer.open) viewer.showModal();
+  }
+  byId("viewer-prev").onclick = () => showPhoto(photoIndex - 1);
+  byId("viewer-next").onclick = () => showPhoto(photoIndex + 1);
+  byId("viewer-close").onclick = () => viewer.close();
+  viewer.addEventListener("keydown", event => {
+    if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
+      event.preventDefault(); showPhoto(photoIndex + (event.key === "ArrowRight" ? 1 : -1));
+    }
+  });
+  [viewer, overview].forEach(dialog => dialog.addEventListener("click", event => {
+    if (event.target !== dialog) return;
+    const r = dialog.getBoundingClientRect();
+    if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) dialog.close();
+  }));
+  byId("overview-close").onclick = () => overview.close();
+  byId("day-overview").onclick = () => {
+    if (!currentDay) return;
+    const day = currentDay;
+    const dest = byId("overview-content");
+    dest.replaceChildren();
+    byId("overview-date").textContent = day.date;
+    const count = day.apps.reduce((n,app) => n + (app.shots || []).length,0);
+    dest.append(el("p","overview-stats",day.apps.length + " 款产品 · " + count + " 张截图"));
+    appendPanel(dest,"内容观察",day.observations);
+    appendPanel(dest,"共用采集步骤",day.method);
+    appendPanel(dest,"排除项",day.excluded);
+    overview.showModal();
+  };
+
+  function drawGroups() {
+    const container = byId("groups");
+    container.replaceChildren();
+    visibleShots = [];
+    groups.forEach((group, groupIndex) => {
+      if (activeGroup >= 0 && groupIndex !== activeGroup) return;
+      const section = el("section","group-block");
+      const head = el("div","group-head");
+      head.append(el("h3","",group.name),el("span","",group.shots.length + " 张"));
+      section.append(head);
+      const grid = el("div","shot-grid");
+      group.shots.forEach((shot,index) => {
+        const number = index + 1;
+        const viewIndex = visibleShots.length;
+        visibleShots.push({shot,name:group.name,number,groupSize:group.shots.length});
+        const figure = el("figure","shot-card");
+        const link = el("a","shot-link");
+        link.href = shot.file;
+        link.setAttribute("aria-label","放大 " + group.name + " 第 " + number + " 屏");
+        link.onclick = event => {
+          if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || typeof viewer.showModal !== "function") return;
+          event.preventDefault();
+          link.focus({preventScroll:true});
+          showPhoto(viewIndex);
+        };
+        const img = el("img");
+        img.src = shot.preview || shot.file;
+        img.loading = viewIndex < 4 ? "eager" : "lazy";
+        img.decoding = "async";
+        img.alt = shot.caption || group.name + " 第 " + number + " 屏";
+        if (shot.width && shot.height) { img.width = shot.width; img.height = shot.height; }
+        link.append(img);
+        const caption = el("figcaption");
+        caption.append(el("span","shot-number","第 " + number + " 屏"));
+        if (shot.caption) caption.append(el("span","caption-text",shot.caption));
+        figure.append(link,caption); grid.append(figure);
+      });
+      section.append(grid); container.append(section);
+    });
+  }
+  function drawGallery() {
+    if (!groups.length) {
+      const box = el("section","state-panel");
+      box.append(el("h3","","本次没有内容截图"));
+      if (hasContent(currentApp.route)) box.append(prose(currentApp.route));
+      box.append(button("text-button","查看复采说明",() => changeView("guide")));
+      body.append(box);
+      return;
+    }
+    const groupBar = el("div");
+    groupBar.id = "section-tabs";
+    groupBar.setAttribute("role","group");
+    groupBar.setAttribute("aria-label","截图栏目");
+    if (groups.length > 1) {
+      function groupFilter(label,index,count) {
+        const control = button("section-tab",label,() => {
+          activeGroup = index;
+          [...groupBar.children].forEach(node => {
+            const selected = Number(node.dataset.group) === activeGroup;
+            node.classList.toggle("is-active",selected);
+            node.setAttribute("aria-pressed",String(selected));
+          });
+          scroller.scrollTop = 0;
+          drawGroups();
+        });
+        control.dataset.group = index;
+        control.classList.toggle("is-active",activeGroup === index);
+        control.setAttribute("aria-pressed",String(activeGroup === index));
+        control.append(el("span","tab-count",count));
+        groupBar.append(control);
+      }
+      groupFilter("全部",-1,currentApp.shots.length);
+      groups.forEach((group,index) => groupFilter(group.name,index,group.shots.length));
+      body.append(groupBar);
+    }
+    const list = el("div"); list.id = "groups"; body.append(list); drawGroups();
+  }
+  function changeView(view) {
+    activeView = view;
+    scroller.scrollTop = 0;
+    for (const control of tabs.children) {
+      const selected = control.dataset.view === view;
+      control.classList.toggle("is-active",selected);
+      control.setAttribute("aria-pressed",String(selected));
+    }
+    body.replaceChildren();
+    if (view === "shots") { drawGallery(); return; }
+    if (view === "analysis") {
+      appendPanel(body,"内容分析",currentApp.analysis);
+      appendPanel(body,"热门内容",currentApp.trending);
+    } else {
+      appendPanel(body,"操作路径",currentApp.route);
+      appendPanel(body,"热门分组入口",currentApp.trending);
+      appendPanel(body,"采集备注",currentApp.notes);
+      appendPanel(body,"下次操作",currentApp.next_steps || currentApp.next || currentApp.next_action || currentApp.next_actions);
+      appendPanel(body,"应用信息",[currentApp.package, currentApp.version ? "版本 " + currentApp.version : "", currentApp.row ? "飞书第 " + currentApp.row + " 行" : ""].filter(Boolean).join(" · "));
+    }
+    if (!body.children.length) body.append(el("p","state-panel","本次未记录这项信息。"));
+  }
+
+  window.showProductDay = function(app,day) {
+    closeModals();
+    const sameProduct = lastShownPackage === app.package;
+    const previousGroup = sameProduct ? groups[activeGroup]?.name : null;
+    lastShownPackage = app.package;
+    currentApp = app; currentDay = day;
+    const byGroup = new Map();
+    for (const shot of app.shots || []) {
+      const key = shot.section || "其他截图";
+      if (!byGroup.has(key)) byGroup.set(key,[]);
+      byGroup.get(key).push(shot);
+    }
+    groups = [...byGroup].map(([name,shots]) => ({name,shots}));
+    activeGroup = previousGroup ? groups.findIndex(group => group.name === previousGroup) : -1;
+    const title = app.name || app.package;
+    byId("product-title").textContent = title;
+    document.title = title + " · " + day.date + " · 竞品内容档案";
+    const meta = byId("product-meta");
+    meta.replaceChildren();
+    if (app.status) {
+      const kind = !app.shots.length ? " blocked" : app.status === "部分采集" ? " partial" : "";
+      meta.append(el("span","status-tag" + kind,app.status));
+    }
+    meta.append(el("span","",app.shots.length + " 张截图"));
+    if (groups.length > 0) meta.append(el("span","",groups.length + " 个栏目"));
+    if (app.version) meta.append(el("span","","版本 " + app.version));
+    tabs.replaceChildren();
+    tabs.setAttribute("role","group");
+    for (const [key,label] of views) {
+      const control = button("view-tab",label,() => changeView(key));
+      control.dataset.view = key; tabs.append(control);
+    }
+    byId("day-overview").disabled = false;
+    changeView(sameProduct ? activeView : "shots");
+  };
+  window.showArchiveMessage = function(title,detail,retry) {
+    closeModals();
+    scroller.scrollTop = 0;
+    currentApp = null; currentDay = null;
+    byId("product-title").textContent = title;
+    document.title = "竞品内容档案";
+    byId("product-meta").replaceChildren();
+    tabs.replaceChildren(); body.replaceChildren();
+    if (detail || retry) {
+      const box = el("div","state-panel");
+      if (detail) box.append(el("p","",detail));
+      if (retry) box.append(button("text-button","重试",retry));
+      body.append(box);
+    }
+    byId("day-overview").disabled = true;
+  };
+})();
+</script>
+<script>(() => {
+  'use strict';
+
+  const byId = id => document.getElementById(id);
+  const days = JSON.parse(byId('catalog').textContent).days;
+  const dateSelect = byId('date-select');
+  const productSelect = byId('product-select');
+  const search = byId('product-search');
+  const list = byId('product-list');
+  const productCount = byId('product-count');
+  const noMatches = byId('nav-empty');
+  const latestProduct = new Map();
+  const namesByPackage = new Map();
+  const appsByDate = new Map();
+  const pending = new Map();
+  const tileHues = [15, 227, 202, 263, 174, 39];
+  window.archiveDays = window.archiveDays || Object.create(null);
+
+  for (const day of days) {
+    const apps = new Map();
+    for (const app of day.apps) {
+      apps.set(app.package, app);
+      if (!latestProduct.has(app.package)) latestProduct.set(app.package, {...app, date: day.date});
+      if (!namesByPackage.has(app.package)) namesByPackage.set(app.package, new Set());
+      namesByPackage.get(app.package).add(app.name);
+    }
+    appsByDate.set(day.date, apps);
+    dateSelect.add(new Option(day.date, day.date));
+  }
+
+  byId('archive-summary').textContent = latestProduct.size + ' 款产品 · ' + days.length + ' 个采集日';
+  let selectedDate = '';
+  let selectedApp = '';
+  let generation = 0;
+  let groups = [];
+
+  function firstApp(date) {
+    const apps = [...appsByDate.get(date).values()];
+    return (apps.find(app => app.count > 0) || apps[0])?.package || '';
+  }
+
+  function initials(name) {
+    const words = name.trim().split(/\s+/);
+    return (words.length > 1 ? words[0].slice(0, 1) + words[1].slice(0, 1) : words[0].slice(0, 2)).toUpperCase();
+  }
+
+  function element(tag, className, value) {
+    const node = document.createElement(tag);
+    node.className = className;
+    if (value !== undefined) node.textContent = value;
+    return node;
+  }
+
+  function normalized(value) {
+    return value.normalize('NFKC').toLocaleLowerCase().replace(/[\s._+&-]+/g, '');
+  }
+
+  function groupProducts() {
+    const today = appsByDate.get(selectedDate);
+    const grouped = [
+      {label: '有截图', products: []},
+      {label: '暂无截图', products: []},
+      {label: '其他日期采集', products: []}
+    ];
+    function add(app, index, note) {
+      grouped[index].products.push({
+        app, note,
+        searchKey: normalized([...namesByPackage.get(app.package), app.package].join(' ')),
+        count: index === 2 ? null : app.count
+      });
+    }
+    for (const app of today.values()) {
+      add(app, app.count > 0 ? 0 : 1, app.count > 0 && app.status === '已采集' ? '' : app.status);
+    }
+    for (const app of latestProduct.values()) {
+      if (!today.has(app.package)) add(app, 2, '该日未采集');
+    }
+    return grouped;
+  }
+
+  function productButton({app, note, count}) {
+    const button = element('button', 'product-option');
+    button.type = 'button';
+    button.dataset.package = app.package;
+    const selected = app.package === selectedApp;
+    button.classList.toggle('is-selected', selected);
+    button.classList.toggle('is-muted', !count);
+    if (selected) button.setAttribute('aria-current', 'true');
+    button.setAttribute('aria-label', [app.name, note, count === null ? '' : count + ' 张截图'].filter(Boolean).join('，'));
+    const avatar = element('span', 'product-initials', initials(app.name));
+    let hash = 0;
+    for (const character of app.package) hash = (Math.imul(hash, 31) + character.charCodeAt(0)) >>> 0;
+    avatar.style.setProperty('--tile-hue', String(tileHues[hash % tileHues.length]));
+    avatar.setAttribute('aria-hidden', 'true');
+    const words = element('span', 'product-text');
+    words.append(element('span', 'product-name', app.name));
+    if (note) words.append(element('span', 'product-meta', note));
+    button.append(avatar, words);
+    if (count !== null) button.append(element('span', 'product-total', String(count)));
+    return button;
+  }
+
+  function renderList() {
+    const query = normalized(search.value);
+    const fragment = document.createDocumentFragment();
+    let matches = 0;
+    for (const group of groups) {
+      const rows = group.products.filter(item => item.searchKey.includes(query));
+      if (!rows.length) continue;
+      const container = element('div', 'product-group');
+      container.append(element('div', 'product-group-label', group.label));
+      for (const product of rows) container.append(productButton(product));
+      fragment.append(container);
+      matches += rows.length;
+    }
+    list.replaceChildren(fragment);
+    productCount.textContent = String(matches);
+    noMatches.hidden = matches !== 0;
+  }
+
+  function renderControls() {
+    dateSelect.value = selectedDate;
+    for (const option of dateSelect.options) {
+      const missing = selectedApp && !appsByDate.get(option.value).has(selectedApp);
+      option.textContent = option.value + (missing ? ' · 该产品未采集' : '');
+    }
+    groups = groupProducts();
+    const fragment = document.createDocumentFragment();
+    for (const {label, products} of groups) {
+      if (!products.length) continue;
+      const group = document.createElement('optgroup');
+      group.label = label;
+      for (const {app, note} of products) {
+        group.append(new Option(app.name + (note ? ' · ' + note : ''), app.package));
+      }
+      fragment.append(group);
+    }
+    productSelect.replaceChildren(fragment);
+    productSelect.value = selectedApp;
+    renderList();
+  }
+
+  function loadDay(date) {
+    if (window.archiveDays[date]) return Promise.resolve(window.archiveDays[date]);
+    if (pending.has(date)) return pending.get(date);
+    const loading = new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = encodeURIComponent(date) + '/archive-day.js';
+      function finish() {
+        script.remove();
+        pending.delete(date);
+        const day = window.archiveDays[date];
+        if (day && day.date === date && Array.isArray(day.apps)) resolve(day);
+        else reject(new Error('无法加载日期档案'));
+      }
+      script.onload = finish;
+      script.onerror = finish;
+      document.head.append(script);
+    });
+    pending.set(date, loading);
+    return loading;
+  }
+
+  async function renderDetail() {
+    const request = ++generation;
+    if (!selectedApp) {
+      window.showArchiveMessage('这天还没有产品记录', '可以切换到其他采集日期。');
+      return;
+    }
+    if (!window.archiveDays[selectedDate]) window.showArchiveMessage('正在打开采集记录', selectedDate);
+    try {
+      const day = await loadDay(selectedDate);
+      if (request !== generation) return;
+      const app = day.apps.find(item => item.package === selectedApp);
+      if (!app) throw new Error('未找到产品记录');
+      window.showProductDay(app, day);
+    } catch (error) {
+      if (request !== generation) return;
+      window.showArchiveMessage('无法打开采集记录', '请确认 ' + selectedDate + ' 日期文件夹仍与档案首页放在一起。', renderDetail);
+    }
+  }
+
+  function select(date, app, historyAction) {
+    selectedDate = date;
+    selectedApp = app;
+    if (historyAction) {
+      const url = new URL(location.href);
+      url.searchParams.set('date', date);
+      if (app) url.searchParams.set('app', app);
+      else url.searchParams.delete('app');
+      url.hash = '';
+      if (url.href !== location.href) {
+        try {
+          history[historyAction + 'State'](null, '', url);
+        } catch (error) {
+          if (historyAction === 'replace') location.replace(url);
+          else location.assign(url);
+          return;
+        }
+      }
+    }
+    renderControls();
+    renderDetail();
+  }
+
+  function readLocation() {
+    const params = new URLSearchParams(location.search);
+    const app = params.get('app');
+    const date = appsByDate.has(params.get('date')) ? params.get('date') : latestProduct.get(app)?.date || days[0].date;
+    select(date, appsByDate.get(date).has(app) ? app : firstApp(date), 'replace');
+  }
+
+  function chooseProduct(id) {
+    if (!latestProduct.has(id) || id === selectedApp) return;
+    select(appsByDate.get(selectedDate).has(id) ? selectedDate : latestProduct.get(id).date, id, 'push');
+  }
+
+  dateSelect.addEventListener('change', () => {
+    const date = dateSelect.value;
+    select(date, appsByDate.get(date).has(selectedApp) ? selectedApp : firstApp(date), 'push');
+  });
+  productSelect.addEventListener('change', () => chooseProduct(productSelect.value));
+  list.addEventListener('click', event => {
+    const button = event.target.closest('button[data-package]');
+    if (!button) return;
+    chooseProduct(button.dataset.package);
+    list.querySelector('[aria-current="true"]')?.focus({preventScroll: true});
+  });
+  search.addEventListener('input', renderList);
+  search.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && search.value) {
+      search.value = '';
+      renderList();
+    } else if (event.key === 'Enter') {
+      const first = list.querySelector('button[data-package]');
+      if (first) chooseProduct(first.dataset.package);
+    }
+  });
+  if (days.length) {
+    window.addEventListener('popstate', readLocation);
+    readLocation();
+  } else {
+    dateSelect.disabled = productSelect.disabled = search.disabled = true;
+    productCount.textContent = '0';
+    window.showArchiveMessage('暂无采集记录', '完成采集后可在这里选择产品和日期。');
+  }
+})();
+</script>
+</body>
+</html>
